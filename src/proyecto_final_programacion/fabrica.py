@@ -22,22 +22,29 @@ class EquipoFactory(ABC):
         pass
 
 
-class CardioFactory(EquipoFactory):
-    tipo = "cardio"
+class FutbolFactory(EquipoFactory):
+    tipo = "futbol"
 
     def crear(self, nombre, categoria_id, precio_diario, stock_total):
         return self._construir(nombre, categoria_id, precio_diario, stock_total)
 
 
-class FuerzaFactory(EquipoFactory):
-    tipo  = "fuerza"
+class TenisFactory(EquipoFactory):
+    tipo = "tenis"
 
     def crear(self, nombre, categoria_id, precio_diario, stock_total):
         return self._construir(nombre, categoria_id, precio_diario, stock_total)
 
 
-class FuncionalFactory(EquipoFactory):
-    tipo = "funcional"
+class GolfFactory(EquipoFactory):
+    tipo = "golf"
+
+    def crear(self, nombre, categoria_id, precio_diario, stock_total):
+        return self._construir(nombre, categoria_id, precio_diario, stock_total)
+
+
+class FitnessFactory(EquipoFactory):
+    tipo = "fitness"
 
     def crear(self, nombre, categoria_id, precio_diario, stock_total):
         return self._construir(nombre, categoria_id, precio_diario, stock_total)
@@ -45,9 +52,10 @@ class FuncionalFactory(EquipoFactory):
 
 def obtener_fabrica(tipo):
     fabricas = {
-        "cardio": CardioFactory,
-        "fuerza": FuerzaFactory,
-        "funcional": FuncionalFactory,
+        "futbol": FutbolFactory,
+        "tenis": TenisFactory,
+        "golf": GolfFactory,
+        "fitness": FitnessFactory,
     }
     fabrica = fabricas.get(tipo)
     if fabrica is None:
