@@ -1,8 +1,8 @@
-from datetime import datetime
+from datetime import date
 
 from sqlalchemy import (
     CheckConstraint,
-    DateTime,
+    Date,
     Float,
     ForeignKey,
     Integer,
@@ -76,11 +76,11 @@ class Arriendo(Base):
     cliente_id: Mapped[int] = mapped_column(
         ForeignKey("clientes.id", ondelete="RESTRICT"), nullable=False
     )
-    fecha_inicio: Mapped[datetime] = mapped_column(DateTime, nullable=False)
-    fecha_fin_prevista: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    fecha_inicio: Mapped[date] = mapped_column(Date, nullable=False)
+    fecha_fin_prevista: Mapped[date] = mapped_column(Date, nullable=False)
     cantidad: Mapped[int] = mapped_column(Integer, nullable=False)
     estado: Mapped[str] = mapped_column(String(10), nullable=False, default="ACTIVO")
-    fecha_devolucion: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    fecha_devolucion: Mapped[date | None] = mapped_column(Date, nullable=True)
 
     equipo: Mapped["Equipo"] = relationship(back_populates="arriendos")
     cliente: Mapped["Cliente"] = relationship(back_populates="arriendos")
