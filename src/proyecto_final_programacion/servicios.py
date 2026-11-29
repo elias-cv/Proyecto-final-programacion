@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -104,17 +104,13 @@ def obtener_equipo_id(id_equipo):
             raise ValueError("No existe un equipo con ese ID")
         return buscar_equipo_id
 
-def actualizar_equipo(id_equipo, eq_nombre: str, id_categoria, eq_precio_dia: float, eq_stock_total: int, eq_stock_disponible: int, eq_tipo: str):
+def actualizar_equipo(id_equipo, eq_nombre: str, id_categoria, eq_precio_dia: float, eq_stock_total: int, eq_tipo: str):
     if eq_nombre.strip() == "":
         raise ValueError("El nombre debe tener caracteres")
     if eq_precio_dia <= 0:
         raise ValueError("El precio diario debe ser > 0")
     if eq_stock_total < 0:
         raise ValueError("El stock total debe ser 0 o mayor a 0")
-    if eq_stock_disponible < 0:
-        raise ValueError("El stock disponible debe ser 0 o mayor a 0")
-    if eq_stock_disponible > eq_stock_total:
-        raise ValueError("El stock disponible no debe ser superior al stock total")
 
     try:
         with Session.begin() as session:
@@ -126,11 +122,16 @@ def actualizar_equipo(id_equipo, eq_nombre: str, id_categoria, eq_precio_dia: fl
             if session.get(Categoria, id_categoria) is None:
                 raise ValueError("La categoria no existe")
 
+            diferencia = eq_stock_total - equipo.stock_total
+            nuevo_disponible = equipo.stock_disponible + diferencia
+            if nuevo_disponible < 0:
+                raise ValueError("No se puede bajar el stock total: hay unidades arrendadas")
+
             equipo.nombre = eq_nombre
             equipo.categoria_id = id_categoria
             equipo.precio_diario = eq_precio_dia
             equipo.stock_total = eq_stock_total
-            equipo.stock_disponible = eq_stock_disponible
+            equipo.stock_disponible = nuevo_disponible
             equipo.tipo = eq_tipo
             return equipo
     except IntegrityError as error:
@@ -219,8 +220,8 @@ def eliminar_cliente(id_cliente):
 
 def registrar_arriendo(id_equipo, id_cliente, fecha_inicio, fecha_fin_prevista, cantidad: int):
     try:
-        fecha_inicio = datetime.strptime(fecha_inicio, "%Y-%m-%d")
-        fecha_fin_prevista = datetime.strptime(fecha_fin_prevista, "%Y-%m-%d")
+        fecha_inicio = date.fromisoformat(fecha_inicio)
+        fecha_fin_prevista = date.fromisoformat(fecha_fin_prevista)
     except ValueError as error:
         raise ValueError("Las fechas deben tener el formato AAAA-MM-DD") from error
 
@@ -278,31 +279,8 @@ def registrar_devolucion(id_arriendo):
 
             equipo.stock_disponible += arriendo.cantidad
             arriendo.estado = "DEVUELTO"
-            arriendo.fecha_devolucion = datetime.now()
+            arriendo.fecha_devolucion = date.today()
             session.add(arriendo)
             return arriendo
     except IntegrityError as error:
         raise ValueError("No se pudo registrar la devolucion") from error
-
-
-def equipos_disponibles():
-    with Session() as session:
-        equipos = session.scalars(select(Equipo).where(Equipo.stock_disponible > 0).order_by(Equipo.nombre)).all()
-        return equipos
-
-def arriendos_activos():
-    with Session() as session:
-        arriendos = session.scalars(
-            select(Arriendo)
-            .where(Arriendo.estado == "ACTIVO")
-            .order_by(Arriendo.fecha_inicio)
-        ).all()
-        return arriendos
-
-
-def historial_arriendos():
-    with Session() as session:
-        arriendos = session.scalars(
-            select(Arriendo).order_by(Arriendo.fecha_inicio.desc())
-        ).all()
-        return arriendos
