@@ -1,7 +1,7 @@
 [project]
 name = "proyecto-final-programacion"
 version = "0.1.0"
-description = "Add your description here"
+description = "Sistema de gestion de arriendo de equipamiento deportivo"
 readme = "README.md"
 authors = [
     { name = "ecayuqueo", email = "cayuqueoelias@gmail.com" }
@@ -21,6 +21,5 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "pytest>=9.2.0",
     "ruff>=0.17.5",
 ]
