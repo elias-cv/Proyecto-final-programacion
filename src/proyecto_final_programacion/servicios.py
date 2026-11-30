@@ -155,6 +155,22 @@ def crear_cliente(cl_nombre: str, cl_correo: str, cl_telefono: str):
         raise ValueError("El nombre debe tener caracteres")
     if cl_correo.strip() == "":
         raise ValueError("El correo no puede estar vacío")
+    if cl_correo.count("@") != 1:
+        raise ValueError("El correo debe tener un solo @")
+    if "@gmail.com" not in cl_correo:
+        raise ValueError("El correo debe tener una estructura @gmail.com")
+
+    telefono = cl_telefono.replace(" ", "")
+
+    if telefono:
+        if not telefono.startswith("+569"):
+            raise ValueError("El teléfono debe comenzar con +569")
+
+        if len(telefono) != 12:
+            raise ValueError("El teléfono debe contener 11 dígitos y el signo +")
+
+        if not telefono[1:].isdigit():
+            raise ValueError("El teléfono no puede contener letras")
 
     try:
         with Session.begin() as session:
@@ -190,6 +206,23 @@ def actualizar_cliente(id_cliente, cl_nombre: str, cl_correo: str, cl_telefono: 
         raise ValueError("El nombre debe tener caracteres")
     if cl_correo.strip() == "":
         raise ValueError("El correo no puede estar vacío")
+    if cl_correo.count("@") != 1:
+        raise ValueError("El correo debe tener un solo @")
+
+    if "@gmail.com" not in cl_correo:
+        raise ValueError("El correo debe tener una estructura @gmail.com")
+
+    telefono = cl_telefono.replace(" ", "")
+
+    if telefono:
+        if not telefono.startswith("+569"):
+            raise ValueError("El teléfono debe comenzar con +569")
+
+        if len(telefono) != 12:
+            raise ValueError("El teléfono debe contener 11 dígitos y el signo +")
+
+        if not telefono[1:].isdigit():
+            raise ValueError("El teléfono no puede contener letras")
 
     try:
         with Session.begin() as session:
